@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryptodesk"
+version = "0.1.0"
+description = "A virtual crypto trading desk of collaborating LLM agents (analysts, debate, trader, risk)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "CryptoDesk contributors" }]
+keywords = ["crypto", "trading", "llm", "agents", "multi-agent"]
+dependencies = ["numpy>=1.24", "requests>=2.31"]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.39"]
+exchange = ["ccxt>=4.3"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+cryptodesk = "cryptodesk.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cryptodesk*"]

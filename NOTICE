@@ -1,0 +1,19 @@
+CryptoDesk
+Copyright 2026 CryptoDesk contributors
+
+This product is licensed under the Apache License, Version 2.0 (the "License").
+
+Attribution / acknowledgement
+-----------------------------
+The multi-agent design pattern used here — specialised analyst agents whose
+views are debated and then resolved into a risk-checked trade decision — was
+inspired by the open-source project:
+
+    TradingAgents — TauricResearch
+    https://github.com/TauricResearch/TradingAgents
+    Licensed under Apache License 2.0
+
+CryptoDesk is an independent, from-scratch reimplementation. It is scoped to
+single-asset crypto trading (perpetual funding, on-chain/crypto news, exchange
+OHLCV) rather than equities, and shares no source code with the project above.
+The acknowledgement is given in good faith and per the spirit of Apache-2.0.
