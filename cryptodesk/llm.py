@@ -110,6 +110,12 @@ class LLM:
             })
         if "you are the bull" in sys_l or "you are the bear" in sys_l:
             return json.dumps({"argument": "Mock debate point grounded in the indicator block."})
+        if "reviewing your own" in sys_l:
+            # reflection is free prose, not JSON
+            verdict = "right" if bias >= 0 else "wrong"
+            return (f"Mock reflection: the directional call looked {verdict} given the "
+                    "outcome. The momentum read carried most weight; sizing was the "
+                    "swing factor. Lesson: scale conviction to indicator agreement next time.")
 
         stance = "bullish" if bias > 0 else "bearish" if bias < 0 else "neutral"
         role = re.search(r"crypto (\w+) (?:analyst|strategist)", system.lower())

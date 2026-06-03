@@ -41,6 +41,11 @@ class DeskConfig:
     # --- Data ---
     lookback: int = 200             # candles of history to pull for indicators
 
+    # --- Self-learning (reflection journal) ---
+    use_memory: bool = True         # recall past lessons + reflect on closed trades
+    journal_path: str = field(default_factory=lambda: os.environ.get(
+        "CRYPTODESK_JOURNAL", "cryptodesk_journal.jsonl"))
+
     def require_live_llm(self) -> None:
         if self.provider != "mock" and not self.api_key:
             raise RuntimeError(

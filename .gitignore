@@ -20,6 +20,10 @@ htmlcov/
 .env.*
 *.key
 
+# Runtime trade journal (the self-learning log) — local only
+*.jsonl
+cryptodesk_journal.jsonl
+
 # OS / editor
 .DS_Store
 .idea/

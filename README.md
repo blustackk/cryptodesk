@@ -44,8 +44,11 @@ to swap, test, or extend.
 | **Sentiment** | crypto news feed (CryptoCompare, free) | narrative vs price |
 | **Macro** | longer-horizon trend & vol regime | risk-on/off backdrop |
 | **Bull / Bear** | all analyst views | adversarial debate |
-| **Trader** | views + debate | one position proposal |
+| **Trader** | views + debate + **past lessons** | one position proposal |
 | **Risk** | proposal + house limits | approve/reject, size clamp, SL/TP |
+
+The trader also reads **lessons recalled from its own past trades** — see
+*Self-learning* below.
 
 ---
 
@@ -93,6 +96,31 @@ python -m cryptodesk ETH/USDT --exchange binance --verbose --json
 `--exchange <ccxt-id>` pulls real OHLCV + funding via [`ccxt`](https://github.com/ccxt/ccxt)
 (`pip install ccxt`); omit it to use the built-in synthetic series.
 
+## Self-learning 🧠
+
+The desk improves the way a human trader does — by reviewing its own trades.
+After a position closes you feed back the outcome; an LLM writes a short, honest
+post-mortem and files it in a journal (`*.jsonl`, git-ignored). Before the next
+decision on a symbol, the relevant past lessons are recalled and injected into
+the trader's prompt, so the desk stops repeating its own mistakes.
+
+```python
+from cryptodesk import TradingDesk
+
+desk = TradingDesk()                       # memory on by default
+d = desk.decide("BTC/USDT")
+# ... you execute & manage the trade, then on close:
+desk.record_outcome(d, pnl_pct=-3.4, pnl_usd=-8.5,
+                    exit_reason="stopped out on a fakeout", hold_hours=5)
+
+# the NEXT BTC/USDT call now recalls that lesson before deciding
+desk.decide("BTC/USDT", verbose=True)      # logs: "[memory] recalled 1 past lesson(s)"
+print(desk.learning_stats())               # {'n': 1, 'wins': 0, 'win_rate': 0.0, ...}
+```
+
+Try it offline: `python examples/learning_loop.py`. Disable with
+`DeskConfig(use_memory=False)`; relocate the journal with `CRYPTODESK_JOURNAL=...`.
+
 ## Configuration
 
 All knobs live in `DeskConfig` (env-overridable):
@@ -105,6 +133,8 @@ All knobs live in `DeskConfig` (env-overridable):
 | `min_conviction` | `0.55` | refuse to trade below this |
 | `stop_loss_pct` / `take_profit_pct` | `0.06` / `0.12` | protective levels |
 | `allow_short` | `True` | permit short proposals |
+| `use_memory` | `True` | self-learning: recall + reflect on closed trades |
+| `journal_path` | `cryptodesk_journal.jsonl` | where lessons are stored (git-ignored) |
 
 > ⚠️ The risk manager enforces `max_size_pct`, `min_conviction`, and `allow_short`
 > **deterministically in code** — a hallucinated oversize is always clamped.

@@ -13,6 +13,7 @@ from .config import DeskConfig
 from .llm import LLM
 from .schema import TradeDecision
 from .data.market import get_snapshot
+from .memory import TradeJournal
 from . import agents
 
 
@@ -23,6 +24,7 @@ class TradingDesk:
         self.analysts = [cls(self.llm) for cls in agents.ANALYSTS]
         self.trader = agents.Trader(self.llm)
         self.risk = agents.RiskManager(self.llm, self.cfg)
+        self.journal = TradeJournal(self.llm, self.cfg.journal_path) if self.cfg.use_memory else None
 
     def decide(
         self,
@@ -48,8 +50,13 @@ class TradingDesk:
         for t in debate:
             log(f"[debate:{t.side}] {t.argument[:120]}")
 
-        # 3) trader proposes
-        proposal = self.trader.run(symbol, views, debate)
+        # 3) recall past lessons, then the trader proposes
+        memory_context = ""
+        if self.journal:
+            memory_context = self.journal.recall(symbol)
+            if memory_context:
+                log(f"[memory] recalled {memory_context.count('- ')} past lesson(s)")
+        proposal = self.trader.run(symbol, views, debate, memory_context)
         log(f"[trader] {proposal['action']} conv={proposal['conviction']:.2f} "
             f"size={proposal['size_pct']:.2f}")
 
@@ -74,3 +81,24 @@ class TradingDesk:
             analyst_views=views,
             debate=debate,
         )
+
+    def record_outcome(
+        self,
+        decision: TradeDecision,
+        pnl_pct: float,
+        pnl_usd: float = 0.0,
+        exit_reason: str = "",
+        hold_hours: float | None = None,
+    ) -> dict | None:
+        """Close the loop: reflect on a finished trade and file the lesson so
+        future decisions on this (and related) symbols can learn from it.
+
+        Returns the journal entry (with its ``reflection``), or ``None`` if the
+        memory subsystem is disabled.
+        """
+        if not self.journal:
+            return None
+        return self.journal.record(decision, pnl_pct, pnl_usd, exit_reason, hold_hours)
+
+    def learning_stats(self) -> dict:
+        return self.journal.stats() if self.journal else {"n": 0}

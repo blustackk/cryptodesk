@@ -18,12 +18,23 @@ class Trader(Agent):
         "risk before risk-manager review."
     )
 
-    def run(self, symbol: str, views: list[AnalystView], debate: list[DebateTurn]) -> dict:
+    def run(
+        self,
+        symbol: str,
+        views: list[AnalystView],
+        debate: list[DebateTurn],
+        memory_context: str = "",
+    ) -> dict:
         view_block = json.dumps([v.to_dict() for v in views], indent=2)
         debate_block = "\n".join(f"[{t.side}] {t.argument}" for t in debate)
+        memory_block = (
+            f"\nLessons from your own past trades (weigh these, don't ignore them):\n"
+            f"{memory_context}\n" if memory_context else ""
+        )
         user = (
             f"Asset: {symbol}.\nAnalyst views:\n{view_block}\n\n"
-            f"Debate transcript:\n{debate_block}\n\n"
+            f"Debate transcript:\n{debate_block}\n"
+            f"{memory_block}\n"
             "Decide the position now."
         )
         out = self._ask(user)

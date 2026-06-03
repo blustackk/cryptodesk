@@ -13,6 +13,7 @@ trading. See NOTICE for attribution.
 from .pipeline import TradingDesk
 from .config import DeskConfig
 from .schema import TradeDecision
+from .memory import TradeJournal
 
-__all__ = ["TradingDesk", "DeskConfig", "TradeDecision"]
+__all__ = ["TradingDesk", "DeskConfig", "TradeDecision", "TradeJournal"]
 __version__ = "0.1.0"
