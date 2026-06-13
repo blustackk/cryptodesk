@@ -39,9 +39,9 @@ to swap, test, or extend.
 
 | Agent | Reads | Job |
 |-------|-------|-----|
-| **Technical** | RSI, MACD, Bollinger %B, ATR, returns, volume z | momentum / price-action read |
+| **Technical** | RSI, MACD, Bollinger %B, ATR, returns, volume z, **MA-trend regime**, **RSI/price divergence** | momentum / price-action read |
 | **Derivatives** | funding rate, OI change | crowd positioning & squeeze risk *(crypto-specific)* |
-| **Sentiment** | crypto news feed (CryptoCompare, free) | narrative vs price |
+| **Sentiment** | crypto news feed (free RSS — CoinTelegraph, Decrypt; no key) | narrative vs price |
 | **Macro** | longer-horizon trend & vol regime | risk-on/off backdrop |
 | **Bull / Bear** | all analyst views | adversarial debate |
 | **Trader** | views + debate + **past lessons** | one position proposal |
