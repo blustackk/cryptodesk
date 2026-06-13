@@ -32,8 +32,10 @@ class MarketSnapshot:
     def price(self) -> float:
         return float(self.closes[-1])
 
-    def technicals(self) -> dict[str, float]:
+    def technicals(self) -> dict[str, float | str]:
         """Condensed indicator block the agents reason over."""
+        div = ind.divergence(self.closes)
+        mat = ind.ma_trend(self.closes)
         return {
             "price": round(self.price, 4),
             "rsi14": round(ind.rsi(self.closes), 2),
@@ -43,6 +45,15 @@ class MarketSnapshot:
             "ret_24": round(ind.returns(self.closes, 24), 4),
             "ret_72": round(ind.returns(self.closes, 72), 4),
             "vol_z": round(ind.zscore(self.volumes), 2),
+            # Moving-average trend regime (price vs SMA20/SMA50): "up"/"down"/
+            # "neutral". The dimension that drives the edge (short in down, long in up).
+            "ma_trend": mat["trend"],
+            "sma20": mat["sma_fast"],
+            "sma50": mat["sma_slow"],
+            # RSI/price divergence: "bearish" = fading upward momentum (short bias),
+            # "bullish" = fading downward momentum (long bias), "none". Confirmation tool.
+            "divergence": div["signal"],
+            "div_strength": div["strength"],
         }
 
 
